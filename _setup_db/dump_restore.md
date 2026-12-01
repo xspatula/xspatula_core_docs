@@ -7,7 +7,7 @@ excerpt: "Copy a complete Xspatula database to a single file and restore it agai
 permalink: /setup_db/dump_restore/
 author_profile: false
 date: 2026-10-18
-last_modified_at: 2026-11-08
+last_modified_at: 2026-12-01
 ---
 
 A complete Xspatula database can be written to a single dump file and restored from it. Think of the setup notebooks as the recipe and the dump as the finished, frozen dish: cooking from the recipe takes time, thawing takes minutes.
@@ -18,7 +18,7 @@ Use a dump to:
 - **move** a database to another machine,
 - **share a premade database**, so that the receiver can skip [defining schemas and tables][schemas_tables], [setting up processes][setup_processes] and importing data. Only where the data licence allows it; for LUCAS it does [not](#sharing-a-premade-database), and AI4SH data may only be shared within the AI4SoilHealth partners.
 
-For the LUCAS database in the sibling project `xspatula_lucas`, setup and data import take hours; a restore takes minutes. The same module ships with `xspatula_core`, `xspatula_ai4sh` and `xspatula_lucas`, and nothing in it is project specific.
+For the LUCAS database in the sibling project `xspatula_lucas`, setup and data import take hours; a restore takes minutes (see [Dump once, restore in minutes][lucas_dump] in the LUCAS docs). The same module ships with `xspatula_core`, `xspatula_ai4sh` and `xspatula_lucas`, and nothing in it is project specific.
 
 ## What a dump contains
 
@@ -46,7 +46,7 @@ No job, pilot or process files are needed. Everything is read from the `postgres
 
 ## Scheme file settings
 
-Use the same [scheme file][scheme_file] as for `setup_db.ipynb` (e.g. `setup/zzz/scheme_local_setup.json`) and add `dump_path` under `postgresdb`:
+Use the same [scheme file][scheme_file] (see [dump_path][scheme_dump_path]) as for `setup_db.ipynb` (e.g. `setup/zzz/scheme_local_setup.json`) and add `dump_path` under `postgresdb`:
 
 ```json
 "postgresdb": {
@@ -231,6 +231,8 @@ psql -d xspatula -c "SELECT schemaname, relname, n_live_tup FROM pg_stat_user_ta
 
 [scheme_file]: ../../framework/scheme_file/
 
+[scheme_dump_path]: ../../framework/scheme_file/#dump_path
+
 [setup_processes]: ../../setup_processes/
 
 [user_data]: ../../user_data/
@@ -240,5 +242,7 @@ psql -d xspatula -c "SELECT schemaname, relname, n_live_tup FROM pg_stat_user_ta
 [ai4sh]: https://ai4soilhealth.eu
 
 [ai4sh_docs_partners]: https://xspatula.github.io/xspatula_ai4sh_docs/all_data/#ai4sh-data-partners-only
+
+[lucas_dump]: https://xspatula.github.io/xspatula_lucas_docs/lucas_2009/#dump-once-restore-in-minutes
 
 [lucas_docs_license]: https://xspatula.github.io/xspatula_lucas_docs/lucas_2009/#lucas-license-the-data-may-not-be-shared

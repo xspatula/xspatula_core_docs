@@ -7,7 +7,7 @@ excerpt: "In the Xspatula framework a scheme file defines: 1. the project you wa
 permalink: /framework/scheme_file/
 author_profile: false
 date:   2026-03-20 16:13:03 +0200
-last_modified_at:   2026-11-08
+last_modified_at:   2026-12-01
 ---
 
 In the Xspatula framework a scheme file defines:
@@ -132,6 +132,7 @@ The scheme file example below (from `setup/zzz/scheme_template_setup.json`) sets
     "port": 5432,
     "db": "my_database",
     "host_netrc_id": "my_pg_superuser",
+    "dump_path": "~/xspatula/db_dump/my_database.dump",
     "db_users": [
       { "user_netrc_id": "community_admin",  "role": "community_admin" },
       { "user_netrc_id": "login_evaluation", "role": "login_evaluation" },
@@ -156,6 +157,34 @@ The scheme file example below (from `setup/zzz/scheme_template_setup.json`) sets
 Every setup run re-applies each role's password (from `.netrc`) and attributes (from `roles_grants.json`). To change a pg_user password, edit `.netrc` and re-run setup. See [pg_users][pg_users].
 
 The legacy form `{"user_id": ..., "password": ..., "role": ...}` still works but prints a plaintext-password warning.
+
+### dump_path
+
+The optional `dump_path` in `postgresdb` sets the file that a complete database is written to and restored from with `setup/dump_restore_db.ipynb`. Setup itself ignores it; you use the same setup scheme file for setup, dump and restore. Think of setup as cooking from the recipe and the dump as freezing the finished dish: a restore takes minutes, re-running setup and data import can take hours.
+
+```json
+"postgresdb": {
+  "host": "localhost",
+  "port": 5432,
+  "db": "my_database",
+  "host_netrc_id": "my_pg_superuser",
+  "dump_path": "~/xspatula/db_dump/my_database.dump",
+  "db_users": [ ... ]
+}
+```
+
+| Key | Required | Meaning |
+|---|---|---|
+| `dump_path` | no | Dump file. **Default if missing: `~/xspatula/db_dump/<db>.dump`** |
+| `pg_bin_path` | no | Folder with `pg_dump` and `pg_restore`, if they are not found automatically |
+
+- `~/` is the home directory, `/...` is absolute, anything else is resolved against the project root (`project_path`).
+- Write `~/xspatula/...`, not `~xspatula/...`; without the slash the path is read as relative to the project root.
+- Keep dumps **outside** the project folder: they are large and contain user data (including password hashes).
+- One file per database, e.g. `~/xspatula/db_dump/xspatula_core.dump`, `~/xspatula/db_dump/xspatula_ai4sh.dump`, `~/xspatula/db_dump/xspatula_lucas.dump`.
+- Dump and restore must run as the database owner/superuser (`host_netrc_id`). On a restore to a new server, `db_users` re-creates the pg_users.
+
+Full walkthrough: [Dump and restore][dump_restore]. How it is used for LUCAS: [Dump once, restore in minutes][lucas_dump].
 
 ### initial_user
 
@@ -245,7 +274,7 @@ As noted above, if any of the default values appear in an individual process JSO
 
 | File | Purpose |
 |---|---|
-| `setup/zzz/scheme_template_setup.json` | Setup scheme template; superuser, 7 pg_users and initial_user, all via netrc ids |
+| `setup/zzz/scheme_template_setup.json` | Setup scheme template; superuser, `dump_path`, 7 pg_users and initial_user, all via netrc ids |
 | `setup/zzz/scheme_template_use.json` | Use scheme template; `user_project.user_netrc_id` only |
 | `~/.netrc` | All credentials; chmod 600 |
 | `setup/git_hooks/pre-commit` | Blocks commits of plaintext passwords in JSON; install manually |
@@ -257,3 +286,7 @@ As noted above, if any of the default values appear in an individual process JSO
 [pg_users]: ../../building/pg_users/
 
 [initial_user]: ../../building/initial_user/
+
+[dump_restore]: ../../setup_db/dump_restore/
+
+[lucas_dump]: https://xspatula.github.io/xspatula_lucas_docs/lucas_2009/#dump-once-restore-in-minutes
